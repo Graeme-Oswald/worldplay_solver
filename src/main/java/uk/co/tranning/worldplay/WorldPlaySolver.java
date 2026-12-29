@@ -128,8 +128,34 @@ public class WorldPlaySolver {
 		City guessedCity = findCity(guess);
 		tries.add(new Estimate(guessedCity, hints));
 		previousAnswers.push(possibleAnswers);
+		boolean startsWith = false;
+		boolean endsWith = false;
+		boolean directionClue = false;
 		for (char c : hints.toCharArray()) {
-			if (c == '>') {
+			if (startsWith) {
+				possibleAnswers = possibleAnswers.stream().filter(i -> i.name().startsWith(Character.toString(c)))
+						.toList();
+				startsWith = false;
+			} else if (endsWith) {
+				possibleAnswers = possibleAnswers.stream().filter(j -> j.name().endsWith(Character.toString(c)))
+						.toList();
+				endsWith = false;
+			} else if (directionClue) {
+				if (c == 'N') {
+					possibleAnswers = possibleAnswers.stream().filter(e -> e.latitude() > guessedCity.latitude())
+						.toList();
+				} else if (c == 'S') {
+					possibleAnswers = possibleAnswers.stream().filter(f -> f.latitude() < guessedCity.latitude())
+						.toList();
+				} else if (c == 'E') {
+					possibleAnswers = possibleAnswers.stream().filter(g -> g.longitude() > guessedCity.longitude())
+						.toList();
+				} else if (c == 'W') {
+					possibleAnswers = possibleAnswers.stream().filter(h -> h.longitude() < guessedCity.longitude())
+						.toList();
+				}
+				directionClue = false;
+			} else if (c == '>') {
 				possibleAnswers = possibleAnswers.stream().filter(a -> a.nameLength() > guessedCity.nameLength())
 						.toList();
 			} else if (c == '<') {
@@ -138,19 +164,12 @@ public class WorldPlaySolver {
 			} else if (c == '=') {
 				possibleAnswers = possibleAnswers.stream().filter(d -> d.nameLength() == guessedCity.nameLength())
 						.toList();
-			} else if (c == 'N') {
-				possibleAnswers = possibleAnswers.stream().filter(e -> e.latitude() > guessedCity.latitude())
-						.toList();
-			} else if (c == 'S') {
-				possibleAnswers = possibleAnswers.stream().filter(f -> f.latitude() < guessedCity.latitude())
-						.toList();
-			} else if (c == 'E') {
-				possibleAnswers = possibleAnswers.stream().filter(g -> g.longitude() > guessedCity.longitude())
-						.toList();
-			} else if (c == 'W') {
-				possibleAnswers = possibleAnswers.stream().filter(h -> h.longitude() < guessedCity.longitude())
-						.toList();
-				// } else if (isDigit(c)) {
+			} else if (c == '^') {
+				startsWith = true;
+			} else if (c == '$') {
+				endsWith = true;
+			} else if (c == '*') {
+				directionClue = true;
 			} else {
 				pattern.append(c);
 			}
@@ -167,18 +186,50 @@ public class WorldPlaySolver {
 				return false;
 			} else {
 				int position = 0;
-				for (char c : removeUnicode(guessedCity.name()).toCharArray()) {
-					char b = a.name().charAt(position);
-					if (b != ' ' && b != '-') {
-						if (pattern.charAt(position) == '_') {
-							if (c == b) {
+				int cityPosition = 0;
+				char[] guessedCityName = removeUnicode(guessedCity.name()).toCharArray();
+				for (char d : pattern.toCharArray()) {
+					if (cityPosition < guessedCityName.length) {
+						char c = guessedCityName[cityPosition++];
+						while (c == '.' || c == '-' || c == '\'' || c == ' ') {
+							c = guessedCityName[cityPosition++];
+						}
+						char b = a.name().charAt(position++);
+						if (b == ' ') {
+							if (d != ' ') {
 								return false;
 							}
-						} else if (c != b) {
+						} else if (b != '.' && b != '-' && b != '\'') {
+							if (d == '_') {
+								if (c == b) {
+									return false;
+								}
+							} else if (d == ' ') {
+								if (b != ' ') {
+									return false;
+								}
+							} else {
+								if (b != d) {
+									return false;
+								}
+							}
+						} else if (d == ' ') {
 							return false;
 						}
+					} else {
+						char b = a.name().charAt(position++);
+						if (b == ' ') {
+							if (d != ' ') {
+								return false;
+							}
+						} else if (b != '.' && b != '-' && b != '\'') {
+							if (d == ' ') {
+								if (b != ' ') {
+									return false;
+								}
+							}
+						}
 					}
-					position++;
 				}
 			}
 			return true;

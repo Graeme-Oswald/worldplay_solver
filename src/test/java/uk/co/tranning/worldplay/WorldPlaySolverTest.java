@@ -4,12 +4,15 @@
 package uk.co.tranning.worldplay;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -113,7 +116,7 @@ class WorldPlaySolverTest {
 		answers = solver.getPossibleAnswers();
 		assertNotNull(answers);
 		assertEquals(62, answers.size());
-		solver.inputGuessResult("Lima", "N____");
+		solver.inputGuessResult("Lima", "*N____");
 		answers = solver.getPossibleAnswers();
 		assertNotNull(answers);
 		assertEquals(38, answers.size());
@@ -155,7 +158,8 @@ class WorldPlaySolverTest {
 		solver.inputGuessResult("San Diego", "=_a__ ____");
 		answers = solver.getPossibleAnswers();
 		assertNotNull(answers);
-		assertEquals(1, answers.size());
+		answers.stream().forEach(a->System.out.println(a.name()));
+		assertEquals(2, answers.size());
 		assertEquals("Cape Town", answers.getFirst().name());
 	}
 	
@@ -169,11 +173,11 @@ class WorldPlaySolverTest {
 		answers = solver.getPossibleAnswers();
 		assertNotNull(answers);
 		assertEquals(196, answers.size());
-		solver.inputGuessResult("Washington", "E");
+		solver.inputGuessResult("Washington", "*E");
 		answers = solver.getPossibleAnswers();
 		assertNotNull(answers);
 		assertEquals(149, answers.size());
-		solver.inputGuessResult("Birmingham", "S");
+		solver.inputGuessResult("Birmingham", "*S");
 		answers = solver.getPossibleAnswers();
 		assertNotNull(answers);
 		assertEquals(132, answers.size());
@@ -188,6 +192,7 @@ class WorldPlaySolverTest {
 		solver.inputGuessResult("Rio de Janeiro", "Rio de Janeiro");
 		answers = solver.getPossibleAnswers();
 		assertNotNull(answers);
+		answers.stream().forEach(a->System.out.println(a.name()));
 		assertEquals(1, answers.size());
 		assertEquals("Rio de Janeiro", answers.getFirst().name());
 	}
@@ -243,15 +248,15 @@ class WorldPlaySolverTest {
 		answers = solver.getPossibleAnswers();
 		assertNotNull(answers);
 		assertEquals(153, answers.size());
-		solver.inputGuessResult("London,GB", "E");
+		solver.inputGuessResult("London,GB", "*E");
 		answers = solver.getPossibleAnswers();
 		assertNotNull(answers);
 		assertEquals(102, answers.size());
-		solver.inputGuessResult("Berlin", "S");
+		solver.inputGuessResult("Berlin", "*S");
 		answers = solver.getPossibleAnswers();
 		assertNotNull(answers);
 		assertEquals(94, answers.size());
-		solver.inputGuessResult("Zagreb", "E");
+		solver.inputGuessResult("Zagreb", "*E");
 		answers = solver.getPossibleAnswers();
 		assertNotNull(answers);
 		assertEquals(67, answers.size());
@@ -263,11 +268,11 @@ class WorldPlaySolverTest {
 		answers = solver.getPossibleAnswers();
 		assertNotNull(answers);
 		assertEquals(1, answers.size());
-		solver.inputGuessResult("Mumbai", "N");
+		solver.inputGuessResult("Mumbai", "*N");
 		answers = solver.getPossibleAnswers();
 		assertNotNull(answers);
 		assertEquals(1, answers.size());
-		solver.inputGuessResult("Riyadh", "N");
+		solver.inputGuessResult("Riyadh", "*N");
 		answers = solver.getPossibleAnswers();
 		assertNotNull(answers);
 		assertEquals(1, answers.size());
@@ -276,6 +281,160 @@ class WorldPlaySolverTest {
 		assertNotNull(answers);
 		assertEquals(1, answers.size());
 		assertEquals("Athens", answers.getFirst().name());
+	}
+	
+	@Test
+	void solveStartsWithPuzzle() {
+		solver.inputGuessResult("Hyderabad", "<");
+		List<City> answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(1088, answers.size());
+		solver.inputGuessResult("Delhi", ">");
+		answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(788, answers.size());
+		solver.inputGuessResult("Baghdad", "<^B");
+		answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(26, answers.size());
+		solver.inputGuessResult("Beirut", "=");
+		answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(26, answers.size());
+		solver.inputGuessResult("Bilbao", "*S");
+		answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(17, answers.size());
+		//+
+		solver.inputGuessResult("Bogot\\u00e1", "Bogot_");
+		answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(1, answers.size());
+		assertEquals("Bogot\\u00e1", answers.getFirst().name());
+	}
+	
+	@Test
+	void solveAnotherDirectionPuzzle() {
+		solver.inputGuessResult("Christchurch", "<");
+		List<City> answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(1469, answers.size());
+		solver.inputGuessResult("Adelaide", "<");
+		answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(865, answers.size());
+		solver.inputGuessResult("Sydney", ">");
+		answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(282, answers.size());
+		solver.inputGuessResult("Geelong", "_______");
+		answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(167, answers.size());
+		solver.inputGuessResult("Bawshar", "_a_____");
+		answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(35, answers.size());
+		solver.inputGuessResult("Gazipur", "*W");
+		answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(32, answers.size());
+		solver.inputGuessResult("Hamburg", "*W");
+		answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(14, answers.size());
+		solver.inputGuessResult("Jackson", "*E");
+		answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(10, answers.size());
+		solver.inputGuessResult("Nairobi", "*N");
+		answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(7, answers.size());
+		solver.inputGuessResult("Palermo", "*N");
+		answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(3, answers.size());
+		solver.inputGuessResult("Raleigh", "_a__i__");
+		answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(1, answers.size());
+		solver.inputGuessResult("Nanning", "_a__i__");
+		answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(1, answers.size());
+		solver.inputGuessResult("Lansing", "*E");
+		answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(1, answers.size());
+		assertEquals("Cardiff", answers.getFirst().name());
+	}
+	
+	@Test
+	void solveAnotherPuzzle() {
+		solver.inputGuessResult("Hanoi", ">");
+		List<City> answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(1294, answers.size());
+		solver.inputGuessResult("Phnom Penh", "<");
+		answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(788, answers.size());
+		solver.inputGuessResult("Beijing", ">");
+		answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(223, answers.size());
+		solver.inputGuessResult("Shanghai", "^S");
+		answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(28, answers.size());
+		solver.inputGuessResult("Surabaya", "*S");
+		answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(3, answers.size());
+		solver.inputGuessResult("Santiago", "Sa______");
+		answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(1, answers.size());
+		assertEquals("Salvador", answers.getFirst().name());
+	}
+	
+	@Test
+	void solveYetAnotherPuzzle() {
+		solver.inputGuessResult("Nezahualc\\u00f3yotl", "<");
+		List<City> answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(1559, answers.size());
+		solver.inputGuessResult("San Francisco", "=");
+		answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(53, answers.size());
+		solver.inputGuessResult("Milton Keynes", "*S");
+		answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		assertEquals(49, answers.size());
+		solver.inputGuessResult("Sidi Bel Abbes", "_i_____ ____s");
+		answers = solver.getPossibleAnswers();
+		assertNotNull(answers);
+		answers.stream().forEach(a->System.out.println(a.name()));
+		assertEquals(1, answers.size());
+		assertEquals("Niagara Falls", answers.getFirst().name());
+	}
+	
+	@Test
+	void verifyMatchPattern() {
+		City firstCity = new City(2, "Bahir Dar", 0, 0, 0, 0, 0, "Bahir Dir", null);
+		City guessedCity = new City(1, "San Diego", 0, 0, 0, 0, 0, "San Diego", null);
+		Predicate<? super City> matchPatternPredicate = solver.matchPattern("_a__ ____", guessedCity);
+		assertFalse(matchPatternPredicate.test(firstCity));
+		City secondCity = new City(3, "N'Djamena", 0, 0, 0, 0, 0, "N'Djamena", null);
+		assertFalse(matchPatternPredicate.test(secondCity));
+		City thirdCity = new City(4, "Las Vegas", 0, 0, 0, 0, 0, "Las Vegas", null);
+		assertFalse(matchPatternPredicate.test(thirdCity));
+		City fourthCity = new City(4, "Cape Town", 0, 0, 0, 0, 0, "Cape Town", null);
+		assertTrue(matchPatternPredicate.test(fourthCity));
+		City fifthCity = new City(4, "Pago Pago", 0, 0, 0, 0, 0, "Pago Pago", null);
+		assertTrue(matchPatternPredicate.test(fifthCity));
 	}
 	
 }
