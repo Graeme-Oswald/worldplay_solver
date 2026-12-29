@@ -52,7 +52,7 @@ public class Main {
 	          }
 	            List<City> answers = solver.getPossibleAnswers();
 	            System.out.println("Number of possible answers : " + answers.size());
-	            answers.stream().limit(10).forEach(a -> System.out.println(a));
+	            answers.stream().limit(10).forEach(a -> System.out.println(a.name()));
 	        } else if (userInput.equals("!done")) {
 	        reset = true;
 	      } else if (userInput.equals("!remove_last")) {

@@ -423,17 +423,17 @@ class WorldPlaySolverTest {
 	
 	@Test
 	void verifyMatchPattern() {
-		City firstCity = new City(2, "Bahir Dar", 0, 0, 0, 0, 0, "Bahir Dir", null);
-		City guessedCity = new City(1, "San Diego", 0, 0, 0, 0, 0, "San Diego", null);
+		City firstCity = new City(2, "Bahir Dar", 8, 0, 0, 0, 0, "", null);
+		City guessedCity = new City(1, "San Diego", 8, 0, 0, 0, 0, "", null);
 		Predicate<? super City> matchPatternPredicate = solver.matchPattern("_a__ ____", guessedCity);
 		assertFalse(matchPatternPredicate.test(firstCity));
-		City secondCity = new City(3, "N'Djamena", 0, 0, 0, 0, 0, "N'Djamena", null);
+		City secondCity = new City(3, "N'Djamena", 8, 0, 0, 0, 0, "", null);
 		assertFalse(matchPatternPredicate.test(secondCity));
-		City thirdCity = new City(4, "Las Vegas", 0, 0, 0, 0, 0, "Las Vegas", null);
+		City thirdCity = new City(4, "Las Vegas", 8, 0, 0, 0, 0, "", null);
 		assertFalse(matchPatternPredicate.test(thirdCity));
-		City fourthCity = new City(4, "Cape Town", 0, 0, 0, 0, 0, "Cape Town", null);
+		City fourthCity = new City(4, "Cape Town", 8, 0, 0, 0, 0, "", null);
 		assertTrue(matchPatternPredicate.test(fourthCity));
-		City fifthCity = new City(4, "Pago Pago", 0, 0, 0, 0, 0, "Pago Pago", null);
+		City fifthCity = new City(4, "Pago Pago", 8, 0, 0, 0, 0, "", null);
 		assertTrue(matchPatternPredicate.test(fifthCity));
 	}
 	
